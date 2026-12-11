@@ -1,22 +1,19 @@
 package helpdesk.app;
 
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.stage.Stage;
+import helpdesk.model.*;
 
-public class Main extends Application {
-
-    @Override
-    public void start(Stage stage) {
-        Label label = new Label("HelpDesk Manager");
-        Scene scene = new Scene(label, 600, 400);
-        stage.setTitle("HelpDesk Manager");
-        stage.setScene(scene);
-        stage.show();
-    }
+public class Main {
 
     public static void main(String[] args) {
-        launch(args);
+        Demandeur d = new Demandeur(1, "Sara", "sara@mail.com");
+        Technicien t = new Technicien(1, "Omar", "omar@mail.com", "Reseau");
+
+        Incident inc = new Incident(1, "Imprimante en panne", "Ne imprime plus",
+                Categorie.MATERIEL, Priorite.HAUTE, d);
+
+        System.out.println(inc);
+        inc.setTechnicien(t);
+        inc.setStatut(Statut.EN_COURS);
+        System.out.println(inc + " -> technicien : " + inc.getTechnicien());
     }
 }
