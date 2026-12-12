@@ -168,6 +168,28 @@ public class MainController {
     }
 
     @FXML
+    private void ouvrirTableauBord() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/TableauBord.fxml"));
+            Parent racine = loader.load();
+            TableauBordController controller = loader.getController();
+            controller.setService(service);
+
+            Scene scene = new Scene(racine);
+            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
+
+            Stage fenetre = new Stage();
+            fenetre.initModality(Modality.APPLICATION_MODAL);
+            fenetre.initOwner(tableIncidents.getScene().getWindow());
+            fenetre.setTitle("Tableau de bord");
+            fenetre.setScene(scene);
+            fenetre.showAndWait();
+        } catch (IOException e) {
+            afficherErreur("Impossible d'ouvrir le tableau de bord.");
+        }
+    }
+
+    @FXML
     private void ouvrirTechniciens() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/GestionTechniciens.fxml"));

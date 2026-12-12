@@ -3,6 +3,30 @@
     -fx-font-weight: bold;
 }
 
+.sous-titre {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
 .erreur {
+    -fx-text-fill: #c0392b;
+}
+
+.carte {
+    -fx-background-color: white;
+    -fx-border-color: #cccccc;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 15;
+    -fx-spacing: 5;
+    -fx-alignment: center;
+}
+
+.carte-valeur {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.carte-critique {
     -fx-text-fill: #c0392b;
 }

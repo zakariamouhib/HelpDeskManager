@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="helpdesk.controller.TableauBordController"
+            prefWidth="780" prefHeight="560">
+
+    <top>
+        <VBox>
+            <padding>
+                <Insets top="15" right="15" bottom="10" left="15"/>
+            </padding>
+            <Label text="Tableau de bord" styleClass="titre"/>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="15">
+            <padding>
+                <Insets left="15" right="15"/>
+            </padding>
+
+            <HBox spacing="15">
+                <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label fx:id="labelTotal" styleClass="carte-valeur"/>
+                    <Label text="Total"/>
+                </VBox>
+                <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label fx:id="labelOuverts" styleClass="carte-valeur"/>
+                    <Label text="Ouverts"/>
+                </VBox>
+                <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label fx:id="labelEnCours" styleClass="carte-valeur"/>
+                    <Label text="En cours"/>
+                </VBox>
+                <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label fx:id="labelResolus" styleClass="carte-valeur"/>
+                    <Label text="Résolus"/>
+                </VBox>
+                <VBox styleClass="carte" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label fx:id="labelCritiques" styleClass="carte-valeur, carte-critique"/>
+                    <Label text="Critiques"/>
+                </VBox>
+            </HBox>
+
+            <Label text="Répartition par statut" styleClass="sous-titre"/>
+            <GridPane hgap="10" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="90"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                    <ColumnConstraints minWidth="30"/>
+                </columnConstraints>
+
+                <Label text="OUVERT" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <ProgressBar fx:id="barOuverts" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label fx:id="labelNbOuverts" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+
+                <Label text="EN_COURS" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <ProgressBar fx:id="barEnCours" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label fx:id="labelNbEnCours" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+
+                <Label text="RESOLU" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <ProgressBar fx:id="barResolus" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label fx:id="labelNbResolus" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+            </GridPane>
+
+            <Label text="Incidents récents" styleClass="sous-titre"/>
+            <ListView fx:id="listeRecents" prefHeight="170"/>
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_RIGHT">
+            <padding>
+                <Insets top="10" right="15" bottom="10" left="15"/>
+            </padding>
+            <Button text="Fermer" onAction="#fermer"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>
