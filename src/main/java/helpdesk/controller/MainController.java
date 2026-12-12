@@ -22,9 +22,11 @@ import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -73,6 +75,11 @@ public class MainController {
         });
         colDate.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getDateCreation()));
 
+        colorierPriorites();
+        colorierStatuts();
+
+        tableIncidents.setPlaceholder(new Label("Aucun incident ne correspond à la recherche."));
+
         filtreStatut.getItems().setAll(Statut.values());
         filtrePriorite.getItems().setAll(Priorite.values());
         filtreCategorie.getItems().setAll(Categorie.values());
@@ -98,6 +105,15 @@ public class MainController {
         tableIncidents.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 detailsIncident();
+            }
+        });
+
+        // raccourcis clavier : Entree = detail, Suppr = supprimer
+        tableIncidents.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                detailsIncident();
+            } else if (event.getCode() == KeyCode.DELETE) {
+                supprimerIncident();
             }
         });
     }
@@ -306,6 +322,52 @@ public class MainController {
         tableIncidents.setItems(FXCollections.observableArrayList(parFiltres));
         tableIncidents.refresh(); // force le tableau a relire les valeurs (technicien, priorite...)
         labelNombre.setText(parFiltres.size() + " incident(s)");
+    }
+
+    // colonne Priorite : une couleur selon la valeur
+    private void colorierPriorites() {
+        colPriorite.setCellFactory(colonne -> new TableCell<>() {
+            @Override
+            protected void updateItem(Priorite priorite, boolean empty) {
+                super.updateItem(priorite, empty);
+                getStyleClass().removeAll("priorite-critique", "priorite-haute", "priorite-faible");
+                if (empty || priorite == null) {
+                    setText(null);
+                    return;
+                }
+                setText(priorite.toString());
+                if (priorite == Priorite.CRITIQUE) {
+                    getStyleClass().add("priorite-critique");
+                } else if (priorite == Priorite.HAUTE) {
+                    getStyleClass().add("priorite-haute");
+                } else if (priorite == Priorite.FAIBLE) {
+                    getStyleClass().add("priorite-faible");
+                }
+            }
+        });
+    }
+
+    // colonne Statut : une couleur selon la valeur
+    private void colorierStatuts() {
+        colStatut.setCellFactory(colonne -> new TableCell<>() {
+            @Override
+            protected void updateItem(Statut statut, boolean empty) {
+                super.updateItem(statut, empty);
+                getStyleClass().removeAll("statut-ouvert", "statut-en-cours", "statut-resolu");
+                if (empty || statut == null) {
+                    setText(null);
+                    return;
+                }
+                setText(statut.toString());
+                if (statut == Statut.OUVERT) {
+                    getStyleClass().add("statut-ouvert");
+                } else if (statut == Statut.EN_COURS) {
+                    getStyleClass().add("statut-en-cours");
+                } else {
+                    getStyleClass().add("statut-resolu");
+                }
+            }
+        });
     }
 
     // affiche le titre du filtre quand aucune valeur n'est choisie

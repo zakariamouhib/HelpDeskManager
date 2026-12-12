@@ -27,6 +27,8 @@ public class Main extends Application {
         scene.getStylesheets().add(Main.class.getResource("/view/style.css").toExternalForm());
 
         stage.setTitle("HelpDesk Manager");
+        stage.setMinWidth(900);
+        stage.setMinHeight(450);
         stage.setScene(scene);
         stage.show();
     }

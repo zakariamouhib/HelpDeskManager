@@ -34,3 +34,30 @@
 .carte-critique {
     -fx-text-fill: #c0392b;
 }
+
+/* couleurs des priorites dans le tableau */
+.table-cell.priorite-critique {
+    -fx-text-fill: #c0392b;
+    -fx-font-weight: bold;
+}
+
+.table-cell.priorite-haute {
+    -fx-text-fill: #d35400;
+}
+
+.table-cell.priorite-faible {
+    -fx-text-fill: #7f8c8d;
+}
+
+/* couleurs des statuts dans le tableau */
+.table-cell.statut-ouvert {
+    -fx-text-fill: #2471a3;
+}
+
+.table-cell.statut-en-cours {
+    -fx-text-fill: #b9770e;
+}
+
+.table-cell.statut-resolu {
+    -fx-text-fill: #1e8449;
+}
