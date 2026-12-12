@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="helpdesk.controller.DetailIncidentController"
+      spacing="15" prefWidth="520">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="Détail de l'incident" styleClass="titre"/>
+
+    <GridPane hgap="12" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="130"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Identifiant" styleClass="etiquette" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Label fx:id="labelId" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Titre" styleClass="etiquette" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <Label fx:id="labelTitre" wrapText="true" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Catégorie" styleClass="etiquette" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <Label fx:id="labelCategorie" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Priorité" styleClass="etiquette" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <Label fx:id="labelPriorite" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label text="Statut" styleClass="etiquette" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <Label fx:id="labelStatut" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+        <Label text="Date de création" styleClass="etiquette" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <Label fx:id="labelDate" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+        <Label text="Demandeur" styleClass="etiquette" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+        <Label fx:id="labelDemandeur" wrapText="true" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+        <Label text="Technicien" styleClass="etiquette" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+        <Label fx:id="labelTechnicien" wrapText="true" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+        <Label text="Description" styleClass="etiquette" GridPane.rowIndex="8" GridPane.columnIndex="0"
+               GridPane.valignment="TOP"/>
+        <TextArea fx:id="champDescription" prefRowCount="5" wrapText="true" editable="false"
+                  GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <HBox alignment="CENTER_RIGHT">
+        <Button text="Fermer" cancelButton="true" onAction="#fermer"/>
+    </HBox>
+
+</VBox>

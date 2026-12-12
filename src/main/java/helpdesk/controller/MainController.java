@@ -51,6 +51,7 @@ public class MainController {
     @FXML private TableColumn<Incident, LocalDate> colDate;
 
     @FXML private Label labelNombre;
+    @FXML private Button boutonDetails;
     @FXML private Button boutonAjouter;
     @FXML private Button boutonModifier;
     @FXML private Button boutonSupprimer;
@@ -88,9 +89,17 @@ public class MainController {
         filtreTechnicien.valueProperty().addListener((obs, ancien, nouveau) -> appliquerFiltres());
 
         // ces boutons ne fonctionnent que si un incident est selectionne
+        boutonDetails.disableProperty().bind(tableIncidents.getSelectionModel().selectedItemProperty().isNull());
         boutonModifier.disableProperty().bind(tableIncidents.getSelectionModel().selectedItemProperty().isNull());
         boutonSupprimer.disableProperty().bind(tableIncidents.getSelectionModel().selectedItemProperty().isNull());
         boutonAffecter.disableProperty().bind(tableIncidents.getSelectionModel().selectedItemProperty().isNull());
+
+        // double-clic sur une ligne : afficher le detail
+        tableIncidents.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                detailsIncident();
+            }
+        });
     }
 
     public void setService(IncidentService service) {
@@ -100,6 +109,32 @@ public class MainController {
     }
 
     // ---------- Actions des boutons ----------
+
+    @FXML
+    private void detailsIncident() {
+        Incident choisi = tableIncidents.getSelectionModel().getSelectedItem();
+        if (choisi == null) {
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/DetailIncident.fxml"));
+            Parent racine = loader.load();
+            DetailIncidentController controller = loader.getController();
+            controller.setIncident(choisi);
+
+            Scene scene = new Scene(racine);
+            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
+
+            Stage fenetre = new Stage();
+            fenetre.initModality(Modality.APPLICATION_MODAL);
+            fenetre.initOwner(tableIncidents.getScene().getWindow());
+            fenetre.setTitle("Détail de l'incident #" + choisi.getId());
+            fenetre.setScene(scene);
+            fenetre.showAndWait();
+        } catch (IOException e) {
+            afficherErreur("Impossible d'ouvrir le détail de l'incident.");
+        }
+    }
 
     @FXML
     private void ajouterIncident() {
