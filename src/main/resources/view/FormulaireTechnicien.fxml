@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="helpdesk.controller.FormulaireTechnicienController"
+      spacing="15" prefWidth="420">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <GridPane hgap="10" vgap="12">
+        <columnConstraints>
+            <ColumnConstraints minWidth="90"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Nom *" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="champNom" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Email *" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="champEmail" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Spécialité *" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="champSpecialite" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Label fx:id="labelErreur" styleClass="erreur"/>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Annuler" cancelButton="true" onAction="#annuler"/>
+        <Button text="Enregistrer" defaultButton="true" onAction="#enregistrer"/>
+    </HBox>
+
+</VBox>

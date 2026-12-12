@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="helpdesk.controller.GestionTechniciensController"
+            prefWidth="760" prefHeight="450">
+
+    <top>
+        <VBox>
+            <padding>
+                <Insets top="15" right="15" bottom="10" left="15"/>
+            </padding>
+            <Label text="Gestion des techniciens" styleClass="titre"/>
+        </VBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tableTechniciens">
+            <BorderPane.margin>
+                <Insets left="15" right="15"/>
+            </BorderPane.margin>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                <TableColumn fx:id="colNom" text="Nom" prefWidth="180"/>
+                <TableColumn fx:id="colEmail" text="Email" prefWidth="220"/>
+                <TableColumn fx:id="colSpecialite" text="Spécialité" prefWidth="120"/>
+                <TableColumn fx:id="colNbIncidents" text="Incidents affectés" prefWidth="130"/>
+            </columns>
+        </TableView>
+    </center>
+
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="10" right="15" bottom="10" left="15"/>
+            </padding>
+            <Button text="Ajouter" onAction="#ajouterTechnicien"/>
+            <Button fx:id="boutonModifier" text="Modifier" onAction="#modifierTechnicien"/>
+            <Button fx:id="boutonSupprimer" text="Supprimer" onAction="#supprimerTechnicien"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Fermer" onAction="#fermer"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

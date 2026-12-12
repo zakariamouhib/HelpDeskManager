@@ -168,6 +168,32 @@ public class MainController {
     }
 
     @FXML
+    private void ouvrirTechniciens() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/GestionTechniciens.fxml"));
+            Parent racine = loader.load();
+            GestionTechniciensController controller = loader.getController();
+            controller.setService(service);
+
+            Scene scene = new Scene(racine);
+            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
+
+            Stage fenetre = new Stage();
+            fenetre.initModality(Modality.APPLICATION_MODAL);
+            fenetre.initOwner(tableIncidents.getScene().getWindow());
+            fenetre.setTitle("Gestion des techniciens");
+            fenetre.setScene(scene);
+            fenetre.showAndWait();
+
+            // les techniciens ont pu changer : on met a jour le filtre et le tableau
+            filtreTechnicien.getItems().setAll(service.getTechniciens());
+            appliquerFiltres();
+        } catch (IOException e) {
+            afficherErreur("Impossible d'ouvrir la gestion des techniciens.");
+        }
+    }
+
+    @FXML
     private void reinitialiserFiltres() {
         champRecherche.setText("");
         filtreStatut.setValue(null);

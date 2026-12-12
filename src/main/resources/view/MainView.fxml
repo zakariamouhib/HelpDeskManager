@@ -51,6 +51,7 @@
                 <Insets top="10" right="15" bottom="10" left="15"/>
             </padding>
             <Label fx:id="labelNombre"/>
+            <Button text="Techniciens" onAction="#ouvrirTechniciens"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="boutonAjouter" text="Ajouter" onAction="#ajouterIncident"/>
             <Button fx:id="boutonModifier" text="Modifier" onAction="#modifierIncident"/>
