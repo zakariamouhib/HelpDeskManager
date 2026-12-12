@@ -46,14 +46,17 @@
     </center>
 
     <bottom>
-        <HBox>
+        <HBox spacing="10" alignment="CENTER_LEFT">
             <padding>
                 <Insets top="10" right="15" bottom="10" left="15"/>
             </padding>
             <Label fx:id="labelNombre"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="boutonAjouter" text="Ajouter" onAction="#ajouterIncident"/>
+            <Button fx:id="boutonModifier" text="Modifier" onAction="#modifierIncident"/>
+            <Button fx:id="boutonSupprimer" text="Supprimer" onAction="#supprimerIncident"/>
+            <Button fx:id="boutonAffecter" text="Affecter" onAction="#affecterIncident"/>
         </HBox>
     </bottom>
 
-
 </BorderPane>
-

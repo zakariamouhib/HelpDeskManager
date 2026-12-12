@@ -5,21 +5,33 @@ import helpdesk.model.Incident;
 import helpdesk.model.Priorite;
 import helpdesk.model.Statut;
 import helpdesk.model.Technicien;
+import helpdesk.service.IncidentException;
 import helpdesk.service.IncidentService;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public class MainController {
 
@@ -39,6 +51,10 @@ public class MainController {
     @FXML private TableColumn<Incident, LocalDate> colDate;
 
     @FXML private Label labelNombre;
+    @FXML private Button boutonAjouter;
+    @FXML private Button boutonModifier;
+    @FXML private Button boutonSupprimer;
+    @FXML private Button boutonAffecter;
 
     private IncidentService service;
 
@@ -70,12 +86,85 @@ public class MainController {
         filtrePriorite.valueProperty().addListener((obs, ancien, nouveau) -> appliquerFiltres());
         filtreCategorie.valueProperty().addListener((obs, ancien, nouveau) -> appliquerFiltres());
         filtreTechnicien.valueProperty().addListener((obs, ancien, nouveau) -> appliquerFiltres());
+
+        // ces boutons ne fonctionnent que si un incident est selectionne
+        boutonModifier.disableProperty().bind(tableIncidents.getSelectionModel().selectedItemProperty().isNull());
+        boutonSupprimer.disableProperty().bind(tableIncidents.getSelectionModel().selectedItemProperty().isNull());
+        boutonAffecter.disableProperty().bind(tableIncidents.getSelectionModel().selectedItemProperty().isNull());
     }
 
     public void setService(IncidentService service) {
         this.service = service;
         filtreTechnicien.getItems().setAll(service.getTechniciens());
         appliquerFiltres();
+    }
+
+    // ---------- Actions des boutons ----------
+
+    @FXML
+    private void ajouterIncident() {
+        ouvrirFormulaire(null);
+    }
+
+    @FXML
+    private void modifierIncident() {
+        Incident choisi = tableIncidents.getSelectionModel().getSelectedItem();
+        if (choisi == null) {
+            return;
+        }
+        ouvrirFormulaire(choisi);
+    }
+
+    @FXML
+    private void supprimerIncident() {
+        Incident choisi = tableIncidents.getSelectionModel().getSelectedItem();
+        if (choisi == null) {
+            return;
+        }
+
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.setTitle("Suppression");
+        confirmation.setHeaderText("Supprimer l'incident #" + choisi.getId() + " ?");
+        confirmation.setContentText("Cette action est définitive.");
+        Optional<ButtonType> reponse = confirmation.showAndWait();
+
+        if (reponse.isPresent() && reponse.get() == ButtonType.OK) {
+            try {
+                service.supprimerIncident(choisi.getId());
+            } catch (IncidentException e) {
+                afficherErreur(e.getMessage());
+            }
+            appliquerFiltres();
+        }
+    }
+
+    @FXML
+    private void affecterIncident() {
+        Incident choisi = tableIncidents.getSelectionModel().getSelectedItem();
+        if (choisi == null) {
+            return;
+        }
+
+        List<Technicien> techniciens = service.getTechniciens();
+        if (techniciens.isEmpty()) {
+            afficherErreur("Aucun technicien n'est enregistré.");
+            return;
+        }
+
+        ChoiceDialog<Technicien> dialogue = new ChoiceDialog<>(choisi.getTechnicien(), techniciens);
+        dialogue.setTitle("Affectation");
+        dialogue.setHeaderText("Affecter l'incident #" + choisi.getId());
+        dialogue.setContentText("Technicien :");
+        Optional<Technicien> reponse = dialogue.showAndWait();
+
+        if (reponse.isPresent()) {
+            try {
+                service.affecter(choisi.getId(), reponse.get());
+            } catch (IncidentException e) {
+                afficherErreur(e.getMessage());
+            }
+            appliquerFiltres();
+        }
     }
 
     @FXML
@@ -85,6 +174,39 @@ public class MainController {
         filtrePriorite.setValue(null);
         filtreCategorie.setValue(null);
         filtreTechnicien.setValue(null);
+    }
+
+    // ---------- Methodes internes ----------
+
+    private void ouvrirFormulaire(Incident incident) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FormulaireIncident.fxml"));
+            Parent racine = loader.load();
+            FormulaireIncidentController controller = loader.getController();
+            controller.initialiser(service, incident);
+
+            Scene scene = new Scene(racine);
+            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
+
+            Stage fenetre = new Stage();
+            fenetre.initModality(Modality.APPLICATION_MODAL);
+            fenetre.initOwner(tableIncidents.getScene().getWindow());
+            fenetre.setTitle(incident == null ? "Nouvel incident" : "Modifier l'incident #" + incident.getId());
+            fenetre.setScene(scene);
+            fenetre.showAndWait();
+
+            appliquerFiltres(); // on rafraichit le tableau apres la fermeture
+        } catch (IOException e) {
+            afficherErreur("Impossible d'ouvrir le formulaire.");
+        }
+    }
+
+    private void afficherErreur(String message) {
+        Alert alerte = new Alert(Alert.AlertType.ERROR);
+        alerte.setTitle("Erreur");
+        alerte.setHeaderText(null);
+        alerte.setContentText(message);
+        alerte.showAndWait();
     }
 
     private void appliquerFiltres() {
@@ -99,11 +221,13 @@ public class MainController {
         parFiltres.retainAll(parRecherche);
 
         tableIncidents.setItems(FXCollections.observableArrayList(parFiltres));
+        tableIncidents.refresh(); // force le tableau a relire les valeurs (technicien, priorite...)
         labelNombre.setText(parFiltres.size() + " incident(s)");
     }
 
     // affiche le titre du filtre quand aucune valeur n'est choisie
     private <T> void configurerFiltre(ComboBox<T> combo, String titre) {
+        combo.setPromptText(titre);
         ListCell<T> cellule = new ListCell<>() {
             @Override
             protected void updateItem(T item, boolean empty) {
@@ -111,7 +235,6 @@ public class MainController {
                 setText(empty || item == null ? titre : item.toString());
             }
         };
-        cellule.setText(titre); // texte de depart, avant tout choix
         combo.setButtonCell(cellule);
     }
 }
