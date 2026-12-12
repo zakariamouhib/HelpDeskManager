@@ -1,19 +1,37 @@
 package helpdesk.app;
 
-import helpdesk.model.*;
+import helpdesk.controller.MainController;
+import helpdesk.service.DonneesDemo;
+import helpdesk.service.IncidentService;
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
-public class Main {
+import java.io.IOException;
+
+public class Main extends Application {
+
+    @Override
+    public void start(Stage stage) throws IOException {
+        IncidentService service = new IncidentService();
+        DonneesDemo.charger(service);
+
+        FXMLLoader loader = new FXMLLoader(Main.class.getResource("/view/MainView.fxml"));
+        Parent root = loader.load();
+        MainController controller = loader.getController();
+        controller.setService(service);
+
+        Scene scene = new Scene(root);
+        scene.getStylesheets().add(Main.class.getResource("/view/style.css").toExternalForm());
+
+        stage.setTitle("HelpDesk Manager");
+        stage.setScene(scene);
+        stage.show();
+    }
 
     public static void main(String[] args) {
-        Demandeur d = new Demandeur(1, "Sara", "sara@mail.com");
-        Technicien t = new Technicien(1, "Omar", "omar@mail.com", "Reseau");
-
-        Incident inc = new Incident(1, "Imprimante en panne", "Ne imprime plus",
-                Categorie.MATERIEL, Priorite.HAUTE, d);
-
-        System.out.println(inc);
-        inc.setTechnicien(t);
-        inc.setStatut(Statut.EN_COURS);
-        System.out.println(inc + " -> technicien : " + inc.getTechnicien());
+        launch(args);
     }
 }

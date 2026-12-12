@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="helpdesk.controller.MainController"
+            prefWidth="950" prefHeight="600">
+
+    <top>
+        <VBox spacing="10">
+            <padding>
+                <Insets top="15" right="15" bottom="10" left="15"/>
+            </padding>
+            <Label text="Gestion des incidents" styleClass="titre"/>
+            <HBox spacing="10">
+                <TextField fx:id="champRecherche" promptText="Rechercher (id, titre, description)" prefWidth="270"/>
+                <ComboBox fx:id="filtreStatut" prefWidth="120"/>
+                <ComboBox fx:id="filtrePriorite" prefWidth="120"/>
+                <ComboBox fx:id="filtreCategorie" prefWidth="130"/>
+                <ComboBox fx:id="filtreTechnicien" prefWidth="150"/>
+                <Button text="Réinitialiser" onAction="#reinitialiserFiltres"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tableIncidents">
+            <BorderPane.margin>
+                <Insets left="15" right="15"/>
+            </BorderPane.margin>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                <TableColumn fx:id="colTitre" text="Titre" prefWidth="250"/>
+                <TableColumn fx:id="colCategorie" text="Catégorie" prefWidth="100"/>
+                <TableColumn fx:id="colPriorite" text="Priorité" prefWidth="100"/>
+                <TableColumn fx:id="colStatut" text="Statut" prefWidth="100"/>
+                <TableColumn fx:id="colTechnicien" text="Technicien" prefWidth="150"/>
+                <TableColumn fx:id="colDate" text="Date" prefWidth="100"/>
+            </columns>
+        </TableView>
+    </center>
+
+    <bottom>
+        <HBox>
+            <padding>
+                <Insets top="10" right="15" bottom="10" left="15"/>
+            </padding>
+            <Label fx:id="labelNombre"/>
+        </HBox>
+    </bottom>
+
+
+</BorderPane>
+
