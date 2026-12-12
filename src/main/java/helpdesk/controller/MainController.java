@@ -32,10 +32,13 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
 public class MainController {
+
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @FXML private TextField champRecherche;
     @FXML private ComboBox<Statut> filtreStatut;
@@ -75,6 +78,7 @@ public class MainController {
         });
         colDate.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getDateCreation()));
 
+        formaterDates();
         colorierPriorites();
         colorierStatuts();
 
@@ -267,6 +271,28 @@ public class MainController {
     }
 
     @FXML
+    private void ouvrirDemandeurs() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/GestionDemandeurs.fxml"));
+            Parent racine = loader.load();
+            GestionDemandeursController controller = loader.getController();
+            controller.setService(service);
+
+            Scene scene = new Scene(racine);
+            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
+
+            Stage fenetre = new Stage();
+            fenetre.initModality(Modality.APPLICATION_MODAL);
+            fenetre.initOwner(tableIncidents.getScene().getWindow());
+            fenetre.setTitle("Gestion des demandeurs");
+            fenetre.setScene(scene);
+            fenetre.showAndWait();
+        } catch (IOException e) {
+            afficherErreur("Impossible d'ouvrir la gestion des demandeurs.");
+        }
+    }
+
+    @FXML
     private void reinitialiserFiltres() {
         champRecherche.setText("");
         filtreStatut.setValue(null);
@@ -322,6 +348,17 @@ public class MainController {
         tableIncidents.setItems(FXCollections.observableArrayList(parFiltres));
         tableIncidents.refresh(); // force le tableau a relire les valeurs (technicien, priorite...)
         labelNombre.setText(parFiltres.size() + " incident(s)");
+    }
+
+    // colonne Date : affichage jj/mm/aaaa (le tri reste base sur la vraie date)
+    private void formaterDates() {
+        colDate.setCellFactory(colonne -> new TableCell<>() {
+            @Override
+            protected void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                setText(empty || date == null ? null : date.format(FORMAT_DATE));
+            }
+        });
     }
 
     // colonne Priorite : une couleur selon la valeur

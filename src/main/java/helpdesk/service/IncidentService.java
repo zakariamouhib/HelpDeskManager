@@ -188,8 +188,42 @@ public class IncidentService implements GestionnaireIncidents {
         return demandeur;
     }
 
+    public void modifierDemandeur(int id, String nom, String email) throws IncidentException {
+        verifierPersonne(nom, email);
+        Demandeur demandeur = trouverDemandeur(id);
+        demandeur.setNom(nom.trim());
+        demandeur.setEmail(email.trim());
+    }
+
+    public void supprimerDemandeur(int id) throws IncidentException {
+        Demandeur demandeur = trouverDemandeur(id);
+        if (nombreIncidentsDeclares(demandeur) > 0) {
+            throw new IncidentException("Ce demandeur a des incidents déclarés.");
+        }
+        demandeurs.remove(demandeur);
+    }
+
+    public Demandeur trouverDemandeur(int id) throws IncidentException {
+        for (Demandeur d : demandeurs) {
+            if (d.getId() == id) {
+                return d;
+            }
+        }
+        throw new IncidentException("Demandeur introuvable (id " + id + ").");
+    }
+
     public List<Demandeur> getDemandeurs() {
         return new ArrayList<>(demandeurs);
+    }
+
+    public int nombreIncidentsDeclares(Demandeur demandeur) {
+        int nb = 0;
+        for (Incident inc : incidents) {
+            if (inc.getDemandeur() != null && inc.getDemandeur().getId() == demandeur.getId()) {
+                nb++;
+            }
+        }
+        return nb;
     }
 
     // ---------- Statistiques (tableau de bord) ----------
