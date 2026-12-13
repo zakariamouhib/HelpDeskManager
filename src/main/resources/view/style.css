@@ -61,3 +61,13 @@
 .table-cell.statut-resolu {
     -fx-text-fill: #1e8449;
 }
+
+/* ligne selectionnee : texte blanc pour rester lisible sur le fond bleu */
+.table-view:focused .table-row-cell:filled:selected .table-cell.priorite-critique,
+.table-view:focused .table-row-cell:filled:selected .table-cell.priorite-haute,
+.table-view:focused .table-row-cell:filled:selected .table-cell.priorite-faible,
+.table-view:focused .table-row-cell:filled:selected .table-cell.statut-ouvert,
+.table-view:focused .table-row-cell:filled:selected .table-cell.statut-en-cours,
+.table-view:focused .table-row-cell:filled:selected .table-cell.statut-resolu {
+    -fx-text-fill: white;
+}
