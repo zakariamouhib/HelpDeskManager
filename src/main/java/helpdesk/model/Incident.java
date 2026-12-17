@@ -14,6 +14,7 @@ public class Incident {
     private Demandeur demandeur;
     private Technicien technicien; // peut etre null si non affecte
 
+    // constructeur pour un nouvel incident : statut OUVERT et date du jour
     public Incident(int id, String titre, String description,
                     Categorie categorie, Priorite priorite, Demandeur demandeur) {
         this.id = id;
@@ -25,6 +26,21 @@ public class Incident {
         this.statut = Statut.OUVERT;          // regle de gestion : statut par defaut
         this.dateCreation = LocalDate.now();
         this.technicien = null;
+    }
+
+    // constructeur complet : reconstruit un incident a partir de la base de donnees
+    public Incident(int id, String titre, String description, LocalDate dateCreation,
+                    Priorite priorite, Statut statut, Categorie categorie,
+                    Demandeur demandeur, Technicien technicien) {
+        this.id = id;
+        this.titre = titre;
+        this.description = description;
+        this.dateCreation = dateCreation;
+        this.priorite = priorite;
+        this.statut = statut;
+        this.categorie = categorie;
+        this.demandeur = demandeur;
+        this.technicien = technicien;
     }
 
     public int getId() {
