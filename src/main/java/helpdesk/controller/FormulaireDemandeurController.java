@@ -1,8 +1,9 @@
 package helpdesk.controller;
 
+import helpdesk.exceptions.BusinessException;
 import helpdesk.model.Demandeur;
-import helpdesk.service.IncidentException;
-import helpdesk.service.IncidentService;
+import helpdesk.services.DemandeurService;
+import helpdesk.utils.ServiceFactory;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -10,15 +11,15 @@ import javafx.stage.Stage;
 
 public class FormulaireDemandeurController {
 
+    private final DemandeurService demandeurService = ServiceFactory.demandeurs();
+
     @FXML private TextField champNom;
     @FXML private TextField champEmail;
     @FXML private Label labelErreur;
 
-    private IncidentService service;
     private Demandeur demandeur; // null = ajout, sinon modification
 
-    public void initialiser(IncidentService service, Demandeur demandeur) {
-        this.service = service;
+    public void initialiser(Demandeur demandeur) {
         this.demandeur = demandeur;
 
         if (demandeur != null) {
@@ -31,12 +32,12 @@ public class FormulaireDemandeurController {
     private void enregistrer() {
         try {
             if (demandeur == null) {
-                service.ajouterDemandeur(champNom.getText(), champEmail.getText());
+                demandeurService.ajouterDemandeur(champNom.getText(), champEmail.getText());
             } else {
-                service.modifierDemandeur(demandeur.getId(), champNom.getText(), champEmail.getText());
+                demandeurService.modifierDemandeur(demandeur.getId(), champNom.getText(), champEmail.getText());
             }
             fermer();
-        } catch (IncidentException e) {
+        } catch (BusinessException e) {
             labelErreur.setText(e.getMessage());
         }
     }

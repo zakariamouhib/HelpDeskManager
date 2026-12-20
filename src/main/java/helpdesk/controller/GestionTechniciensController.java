@@ -1,8 +1,10 @@
 package helpdesk.controller;
 
+import helpdesk.exceptions.BusinessException;
 import helpdesk.model.Technicien;
-import helpdesk.service.IncidentException;
-import helpdesk.service.IncidentService;
+import helpdesk.services.TechnicienService;
+import helpdesk.utils.ServiceFactory;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -19,9 +21,17 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class GestionTechniciensController {
+
+    private final TechnicienService technicienService = ServiceFactory.techniciens();
+
+    // nombre d'incidents affectes par technicien, calcule une fois a chaque rafraichissement
+    private final Map<Integer, Integer> nbIncidents = new HashMap<>();
 
     @FXML private TableView<Technicien> tableTechniciens;
     @FXML private TableColumn<Technicien, Integer> colId;
@@ -33,8 +43,6 @@ public class GestionTechniciensController {
     @FXML private Button boutonModifier;
     @FXML private Button boutonSupprimer;
 
-    private IncidentService service;
-
     @FXML
     public void initialize() {
         colId.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getId()).asObject());
@@ -42,15 +50,13 @@ public class GestionTechniciensController {
         colEmail.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEmail()));
         colSpecialite.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSpecialite()));
         colNbIncidents.setCellValueFactory(c ->
-                new SimpleIntegerProperty(service.nombreIncidentsAffectes(c.getValue())).asObject());
+                new SimpleIntegerProperty(nbIncidents.getOrDefault(c.getValue().getId(), 0)).asObject());
 
         boutonModifier.disableProperty().bind(tableTechniciens.getSelectionModel().selectedItemProperty().isNull());
         boutonSupprimer.disableProperty().bind(tableTechniciens.getSelectionModel().selectedItemProperty().isNull());
-    }
 
-    public void setService(IncidentService service) {
-        this.service = service;
-        rafraichir();
+        // les donnees sont lues dans la base une fois la fenetre affichee
+        Platform.runLater(this::rafraichir);
     }
 
     @FXML
@@ -82,8 +88,8 @@ public class GestionTechniciensController {
 
         if (reponse.isPresent() && reponse.get() == ButtonType.OK) {
             try {
-                service.supprimerTechnicien(choisi.getId());
-            } catch (IncidentException e) {
+                technicienService.supprimerTechnicien(choisi.getId());
+            } catch (BusinessException e) {
                 afficherErreur(e.getMessage());
             }
             rafraichir();
@@ -101,7 +107,7 @@ public class GestionTechniciensController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FormulaireTechnicien.fxml"));
             Parent racine = loader.load();
             FormulaireTechnicienController controller = loader.getController();
-            controller.initialiser(service, technicien);
+            controller.initialiser(technicien);
 
             Scene scene = new Scene(racine);
             scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
@@ -128,7 +134,16 @@ public class GestionTechniciensController {
     }
 
     private void rafraichir() {
-        tableTechniciens.setItems(FXCollections.observableArrayList(service.getTechniciens()));
-        tableTechniciens.refresh();
+        try {
+            List<Technicien> techniciens = technicienService.getTechniciens();
+            nbIncidents.clear();
+            for (Technicien t : techniciens) {
+                nbIncidents.put(t.getId(), technicienService.nombreIncidentsAffectes(t.getId()));
+            }
+            tableTechniciens.setItems(FXCollections.observableArrayList(techniciens));
+            tableTechniciens.refresh();
+        } catch (BusinessException e) {
+            afficherErreur(e.getMessage());
+        }
     }
 }

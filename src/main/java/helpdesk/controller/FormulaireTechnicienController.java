@@ -1,8 +1,9 @@
 package helpdesk.controller;
 
+import helpdesk.exceptions.BusinessException;
 import helpdesk.model.Technicien;
-import helpdesk.service.IncidentException;
-import helpdesk.service.IncidentService;
+import helpdesk.services.TechnicienService;
+import helpdesk.utils.ServiceFactory;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -10,16 +11,16 @@ import javafx.stage.Stage;
 
 public class FormulaireTechnicienController {
 
+    private final TechnicienService technicienService = ServiceFactory.techniciens();
+
     @FXML private TextField champNom;
     @FXML private TextField champEmail;
     @FXML private TextField champSpecialite;
     @FXML private Label labelErreur;
 
-    private IncidentService service;
     private Technicien technicien; // null = ajout, sinon modification
 
-    public void initialiser(IncidentService service, Technicien technicien) {
-        this.service = service;
+    public void initialiser(Technicien technicien) {
         this.technicien = technicien;
 
         if (technicien != null) {
@@ -33,13 +34,14 @@ public class FormulaireTechnicienController {
     private void enregistrer() {
         try {
             if (technicien == null) {
-                service.ajouterTechnicien(champNom.getText(), champEmail.getText(), champSpecialite.getText());
+                technicienService.ajouterTechnicien(champNom.getText(), champEmail.getText(),
+                        champSpecialite.getText());
             } else {
-                service.modifierTechnicien(technicien.getId(), champNom.getText(),
+                technicienService.modifierTechnicien(technicien.getId(), champNom.getText(),
                         champEmail.getText(), champSpecialite.getText());
             }
             fermer();
-        } catch (IncidentException e) {
+        } catch (BusinessException e) {
             labelErreur.setText(e.getMessage());
         }
     }

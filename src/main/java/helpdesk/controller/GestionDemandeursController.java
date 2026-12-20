@@ -1,8 +1,10 @@
 package helpdesk.controller;
 
+import helpdesk.exceptions.BusinessException;
 import helpdesk.model.Demandeur;
-import helpdesk.service.IncidentException;
-import helpdesk.service.IncidentService;
+import helpdesk.services.DemandeurService;
+import helpdesk.utils.ServiceFactory;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -19,9 +21,17 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class GestionDemandeursController {
+
+    private final DemandeurService demandeurService = ServiceFactory.demandeurs();
+
+    // nombre d'incidents declares par demandeur, calcule une fois a chaque rafraichissement
+    private final Map<Integer, Integer> nbIncidents = new HashMap<>();
 
     @FXML private TableView<Demandeur> tableDemandeurs;
     @FXML private TableColumn<Demandeur, Integer> colId;
@@ -32,23 +42,19 @@ public class GestionDemandeursController {
     @FXML private Button boutonModifier;
     @FXML private Button boutonSupprimer;
 
-    private IncidentService service;
-
     @FXML
     public void initialize() {
         colId.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getId()).asObject());
         colNom.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNom()));
         colEmail.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEmail()));
         colNbIncidents.setCellValueFactory(c ->
-                new SimpleIntegerProperty(service.nombreIncidentsDeclares(c.getValue())).asObject());
+                new SimpleIntegerProperty(nbIncidents.getOrDefault(c.getValue().getId(), 0)).asObject());
 
         boutonModifier.disableProperty().bind(tableDemandeurs.getSelectionModel().selectedItemProperty().isNull());
         boutonSupprimer.disableProperty().bind(tableDemandeurs.getSelectionModel().selectedItemProperty().isNull());
-    }
 
-    public void setService(IncidentService service) {
-        this.service = service;
-        rafraichir();
+        // les donnees sont lues dans la base une fois la fenetre affichee
+        Platform.runLater(this::rafraichir);
     }
 
     @FXML
@@ -80,8 +86,8 @@ public class GestionDemandeursController {
 
         if (reponse.isPresent() && reponse.get() == ButtonType.OK) {
             try {
-                service.supprimerDemandeur(choisi.getId());
-            } catch (IncidentException e) {
+                demandeurService.supprimerDemandeur(choisi.getId());
+            } catch (BusinessException e) {
                 afficherErreur(e.getMessage());
             }
             rafraichir();
@@ -99,7 +105,7 @@ public class GestionDemandeursController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FormulaireDemandeur.fxml"));
             Parent racine = loader.load();
             FormulaireDemandeurController controller = loader.getController();
-            controller.initialiser(service, demandeur);
+            controller.initialiser(demandeur);
 
             Scene scene = new Scene(racine);
             scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
@@ -126,7 +132,16 @@ public class GestionDemandeursController {
     }
 
     private void rafraichir() {
-        tableDemandeurs.setItems(FXCollections.observableArrayList(service.getDemandeurs()));
-        tableDemandeurs.refresh();
+        try {
+            List<Demandeur> demandeurs = demandeurService.getDemandeurs();
+            nbIncidents.clear();
+            for (Demandeur d : demandeurs) {
+                nbIncidents.put(d.getId(), demandeurService.nombreIncidentsDeclares(d.getId()));
+            }
+            tableDemandeurs.setItems(FXCollections.observableArrayList(demandeurs));
+            tableDemandeurs.refresh();
+        } catch (BusinessException e) {
+            afficherErreur(e.getMessage());
+        }
     }
 }

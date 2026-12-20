@@ -1,12 +1,14 @@
 package helpdesk.controller;
 
+import helpdesk.exceptions.BusinessException;
 import helpdesk.model.Categorie;
 import helpdesk.model.Demandeur;
 import helpdesk.model.Incident;
 import helpdesk.model.Priorite;
 import helpdesk.model.Statut;
-import helpdesk.service.IncidentException;
-import helpdesk.service.IncidentService;
+import helpdesk.services.DemandeurService;
+import helpdesk.services.IncidentService;
+import helpdesk.utils.ServiceFactory;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -16,6 +18,9 @@ import javafx.stage.Stage;
 
 public class FormulaireIncidentController {
 
+    private final IncidentService incidentService = ServiceFactory.incidents();
+    private final DemandeurService demandeurService = ServiceFactory.demandeurs();
+
     @FXML private TextField champTitre;
     @FXML private TextArea champDescription;
     @FXML private ComboBox<Categorie> comboCategorie;
@@ -24,7 +29,6 @@ public class FormulaireIncidentController {
     @FXML private ComboBox<Demandeur> comboDemandeur;
     @FXML private Label labelErreur;
 
-    private IncidentService service;
     private Incident incident; // null = ajout, sinon modification
 
     @FXML
@@ -34,10 +38,14 @@ public class FormulaireIncidentController {
         comboStatut.getItems().setAll(Statut.values());
     }
 
-    public void initialiser(IncidentService service, Incident incident) {
-        this.service = service;
+    public void initialiser(Incident incident) {
         this.incident = incident;
-        comboDemandeur.getItems().setAll(service.getDemandeurs());
+
+        try {
+            comboDemandeur.getItems().setAll(demandeurService.getDemandeurs());
+        } catch (BusinessException e) {
+            labelErreur.setText(e.getMessage());
+        }
 
         if (incident == null) {
             // nouvel incident : statut OUVERT par defaut, non modifiable
@@ -63,15 +71,15 @@ public class FormulaireIncidentController {
     private void enregistrer() {
         try {
             if (incident == null) {
-                service.ajouterIncident(champTitre.getText(), champDescription.getText(),
+                incidentService.ajouterIncident(champTitre.getText(), champDescription.getText(),
                         comboCategorie.getValue(), comboPriorite.getValue(), comboDemandeur.getValue());
             } else {
-                service.modifierIncident(incident.getId(), champTitre.getText(), champDescription.getText(),
+                incidentService.modifierIncident(incident.getId(), champTitre.getText(), champDescription.getText(),
                         comboCategorie.getValue(), comboPriorite.getValue());
-                service.changerStatut(incident.getId(), comboStatut.getValue());
+                incidentService.changerStatut(incident.getId(), comboStatut.getValue());
             }
             fermer();
-        } catch (IncidentException e) {
+        } catch (BusinessException e) {
             labelErreur.setText(e.getMessage());
         }
     }

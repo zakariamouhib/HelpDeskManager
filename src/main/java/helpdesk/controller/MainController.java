@@ -1,12 +1,15 @@
 package helpdesk.controller;
 
+import helpdesk.exceptions.BusinessException;
 import helpdesk.model.Categorie;
 import helpdesk.model.Incident;
 import helpdesk.model.Priorite;
 import helpdesk.model.Statut;
 import helpdesk.model.Technicien;
-import helpdesk.service.IncidentException;
-import helpdesk.service.IncidentService;
+import helpdesk.services.IncidentService;
+import helpdesk.services.TechnicienService;
+import helpdesk.utils.ServiceFactory;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -33,12 +36,19 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public class MainController {
 
     private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    // le controleur ne connait que les interfaces des services (jamais les DAO)
+    private final IncidentService incidentService = ServiceFactory.incidents();
+    private final TechnicienService technicienService = ServiceFactory.techniciens();
 
     @FXML private TextField champRecherche;
     @FXML private ComboBox<Statut> filtreStatut;
@@ -61,8 +71,6 @@ public class MainController {
     @FXML private Button boutonModifier;
     @FXML private Button boutonSupprimer;
     @FXML private Button boutonAffecter;
-
-    private IncidentService service;
 
     // appelee automatiquement apres le chargement du FXML
     @FXML
@@ -120,12 +128,12 @@ public class MainController {
                 supprimerIncident();
             }
         });
-    }
 
-    public void setService(IncidentService service) {
-        this.service = service;
-        filtreTechnicien.getItems().setAll(service.getTechniciens());
-        appliquerFiltres();
+        // chargement des donnees depuis la base une fois la fenetre affichee
+        Platform.runLater(() -> {
+            rechargerTechniciens();
+            appliquerFiltres();
+        });
     }
 
     // ---------- Actions des boutons ----------
@@ -185,8 +193,8 @@ public class MainController {
 
         if (reponse.isPresent() && reponse.get() == ButtonType.OK) {
             try {
-                service.supprimerIncident(choisi.getId());
-            } catch (IncidentException e) {
+                incidentService.supprimerIncident(choisi.getId());
+            } catch (BusinessException e) {
                 afficherErreur(e.getMessage());
             }
             appliquerFiltres();
@@ -200,7 +208,13 @@ public class MainController {
             return;
         }
 
-        List<Technicien> techniciens = service.getTechniciens();
+        List<Technicien> techniciens;
+        try {
+            techniciens = technicienService.getTechniciens();
+        } catch (BusinessException e) {
+            afficherErreur(e.getMessage());
+            return;
+        }
         if (techniciens.isEmpty()) {
             afficherErreur("Aucun technicien n'est enregistré.");
             return;
@@ -214,8 +228,8 @@ public class MainController {
 
         if (reponse.isPresent()) {
             try {
-                service.affecter(choisi.getId(), reponse.get());
-            } catch (IncidentException e) {
+                incidentService.affecter(choisi.getId(), reponse.get());
+            } catch (BusinessException e) {
                 afficherErreur(e.getMessage());
             }
             appliquerFiltres();
@@ -224,72 +238,20 @@ public class MainController {
 
     @FXML
     private void ouvrirTableauBord() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/TableauBord.fxml"));
-            Parent racine = loader.load();
-            TableauBordController controller = loader.getController();
-            controller.setService(service);
-
-            Scene scene = new Scene(racine);
-            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
-
-            Stage fenetre = new Stage();
-            fenetre.initModality(Modality.APPLICATION_MODAL);
-            fenetre.initOwner(tableIncidents.getScene().getWindow());
-            fenetre.setTitle("Tableau de bord");
-            fenetre.setScene(scene);
-            fenetre.showAndWait();
-        } catch (IOException e) {
-            afficherErreur("Impossible d'ouvrir le tableau de bord.");
-        }
+        ouvrirFenetre("/view/TableauBord.fxml", "Tableau de bord");
     }
 
     @FXML
     private void ouvrirTechniciens() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/GestionTechniciens.fxml"));
-            Parent racine = loader.load();
-            GestionTechniciensController controller = loader.getController();
-            controller.setService(service);
-
-            Scene scene = new Scene(racine);
-            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
-
-            Stage fenetre = new Stage();
-            fenetre.initModality(Modality.APPLICATION_MODAL);
-            fenetre.initOwner(tableIncidents.getScene().getWindow());
-            fenetre.setTitle("Gestion des techniciens");
-            fenetre.setScene(scene);
-            fenetre.showAndWait();
-
-            // les techniciens ont pu changer : on met a jour le filtre et le tableau
-            filtreTechnicien.getItems().setAll(service.getTechniciens());
-            appliquerFiltres();
-        } catch (IOException e) {
-            afficherErreur("Impossible d'ouvrir la gestion des techniciens.");
-        }
+        ouvrirFenetre("/view/GestionTechniciens.fxml", "Gestion des techniciens");
+        // les techniciens ont pu changer : on met a jour le filtre et le tableau
+        rechargerTechniciens();
+        appliquerFiltres();
     }
 
     @FXML
     private void ouvrirDemandeurs() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/GestionDemandeurs.fxml"));
-            Parent racine = loader.load();
-            GestionDemandeursController controller = loader.getController();
-            controller.setService(service);
-
-            Scene scene = new Scene(racine);
-            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
-
-            Stage fenetre = new Stage();
-            fenetre.initModality(Modality.APPLICATION_MODAL);
-            fenetre.initOwner(tableIncidents.getScene().getWindow());
-            fenetre.setTitle("Gestion des demandeurs");
-            fenetre.setScene(scene);
-            fenetre.showAndWait();
-        } catch (IOException e) {
-            afficherErreur("Impossible d'ouvrir la gestion des demandeurs.");
-        }
+        ouvrirFenetre("/view/GestionDemandeurs.fxml", "Gestion des demandeurs");
     }
 
     @FXML
@@ -303,12 +265,32 @@ public class MainController {
 
     // ---------- Methodes internes ----------
 
+    // ouvre une fenetre modale ; le controleur de la fenetre charge lui-meme ses donnees
+    private void ouvrirFenetre(String fichierFxml, String titre) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fichierFxml));
+            Parent racine = loader.load();
+
+            Scene scene = new Scene(racine);
+            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
+
+            Stage fenetre = new Stage();
+            fenetre.initModality(Modality.APPLICATION_MODAL);
+            fenetre.initOwner(tableIncidents.getScene().getWindow());
+            fenetre.setTitle(titre);
+            fenetre.setScene(scene);
+            fenetre.showAndWait();
+        } catch (IOException e) {
+            afficherErreur("Impossible d'ouvrir la fenêtre : " + titre);
+        }
+    }
+
     private void ouvrirFormulaire(Incident incident) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FormulaireIncident.fxml"));
             Parent racine = loader.load();
             FormulaireIncidentController controller = loader.getController();
-            controller.initialiser(service, incident);
+            controller.initialiser(incident);
 
             Scene scene = new Scene(racine);
             scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
@@ -326,6 +308,14 @@ public class MainController {
         }
     }
 
+    private void rechargerTechniciens() {
+        try {
+            filtreTechnicien.getItems().setAll(technicienService.getTechniciens());
+        } catch (BusinessException e) {
+            afficherErreur(e.getMessage());
+        }
+    }
+
     private void afficherErreur(String message) {
         Alert alerte = new Alert(Alert.AlertType.ERROR);
         alerte.setTitle("Erreur");
@@ -335,19 +325,29 @@ public class MainController {
     }
 
     private void appliquerFiltres() {
-        if (service == null) {
-            return;
+        try {
+            List<Incident> parRecherche = incidentService.rechercher(champRecherche.getText());
+            List<Incident> parFiltres = incidentService.filtrer(filtreStatut.getValue(), filtrePriorite.getValue(),
+                    filtreCategorie.getValue(), filtreTechnicien.getValue());
+
+            // on garde les incidents qui respectent la recherche ET les filtres (comparaison par identifiant)
+            Set<Integer> idsRecherche = new HashSet<>();
+            for (Incident incident : parRecherche) {
+                idsRecherche.add(incident.getId());
+            }
+            List<Incident> resultat = new ArrayList<>();
+            for (Incident incident : parFiltres) {
+                if (idsRecherche.contains(incident.getId())) {
+                    resultat.add(incident);
+                }
+            }
+
+            tableIncidents.setItems(FXCollections.observableArrayList(resultat));
+            tableIncidents.refresh();
+            labelNombre.setText(resultat.size() + " incident(s)");
+        } catch (BusinessException e) {
+            afficherErreur(e.getMessage());
         }
-        List<Incident> parRecherche = service.rechercher(champRecherche.getText());
-        List<Incident> parFiltres = service.filtrer(filtreStatut.getValue(), filtrePriorite.getValue(),
-                filtreCategorie.getValue(), filtreTechnicien.getValue());
-
-        // on garde les incidents qui respectent la recherche ET les filtres
-        parFiltres.retainAll(parRecherche);
-
-        tableIncidents.setItems(FXCollections.observableArrayList(parFiltres));
-        tableIncidents.refresh(); // force le tableau a relire les valeurs (technicien, priorite...)
-        labelNombre.setText(parFiltres.size() + " incident(s)");
     }
 
     // colonne Date : affichage jj/mm/aaaa (le tri reste base sur la vraie date)
