@@ -8,8 +8,6 @@ import helpdesk.model.Statut;
 import helpdesk.model.Technicien;
 import helpdesk.utils.ServiceFactory;
 
-import java.util.List;
-
 // Test d'integration manuel : les services avec les vrais DAO et la vraie base de donnees.
 // Prerequis : le script donnees_demo.sql a ete execute dans SSMS.
 public class TestServicesBase {
