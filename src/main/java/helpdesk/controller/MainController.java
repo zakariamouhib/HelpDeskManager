@@ -8,6 +8,7 @@ import helpdesk.model.Statut;
 import helpdesk.model.Technicien;
 import helpdesk.services.IncidentService;
 import helpdesk.services.TechnicienService;
+import helpdesk.utils.SceneManager;
 import helpdesk.utils.ServiceFactory;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -136,6 +137,13 @@ public class MainController {
         });
     }
 
+    // ---------- Navigation ----------
+
+    @FXML
+    private void retourAccueil() {
+        SceneManager.afficherAccueil();
+    }
+
     // ---------- Actions des boutons ----------
 
     @FXML
@@ -237,24 +245,6 @@ public class MainController {
     }
 
     @FXML
-    private void ouvrirTableauBord() {
-        ouvrirFenetre("/view/TableauBord.fxml", "Tableau de bord");
-    }
-
-    @FXML
-    private void ouvrirTechniciens() {
-        ouvrirFenetre("/view/GestionTechniciens.fxml", "Gestion des techniciens");
-        // les techniciens ont pu changer : on met a jour le filtre et le tableau
-        rechargerTechniciens();
-        appliquerFiltres();
-    }
-
-    @FXML
-    private void ouvrirDemandeurs() {
-        ouvrirFenetre("/view/GestionDemandeurs.fxml", "Gestion des demandeurs");
-    }
-
-    @FXML
     private void reinitialiserFiltres() {
         champRecherche.setText("");
         filtreStatut.setValue(null);
@@ -264,26 +254,6 @@ public class MainController {
     }
 
     // ---------- Methodes internes ----------
-
-    // ouvre une fenetre modale ; le controleur de la fenetre charge lui-meme ses donnees
-    private void ouvrirFenetre(String fichierFxml, String titre) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(fichierFxml));
-            Parent racine = loader.load();
-
-            Scene scene = new Scene(racine);
-            scene.getStylesheets().add(getClass().getResource("/view/style.css").toExternalForm());
-
-            Stage fenetre = new Stage();
-            fenetre.initModality(Modality.APPLICATION_MODAL);
-            fenetre.initOwner(tableIncidents.getScene().getWindow());
-            fenetre.setTitle(titre);
-            fenetre.setScene(scene);
-            fenetre.showAndWait();
-        } catch (IOException e) {
-            afficherErreur("Impossible d'ouvrir la fenêtre : " + titre);
-        }
-    }
 
     private void ouvrirFormulaire(Incident incident) {
         try {

@@ -3,6 +3,7 @@ package helpdesk.controller;
 import helpdesk.exceptions.BusinessException;
 import helpdesk.model.Demandeur;
 import helpdesk.services.DemandeurService;
+import helpdesk.utils.SceneManager;
 import helpdesk.utils.ServiceFactory;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -95,9 +96,13 @@ public class GestionDemandeursController {
     }
 
     @FXML
-    private void fermer() {
-        Stage fenetre = (Stage) tableDemandeurs.getScene().getWindow();
-        fenetre.close();
+    private void retourAccueil() {
+        SceneManager.afficherAccueil();
+    }
+
+    @FXML
+    private void ouvrirIncidents() {
+        SceneManager.afficherIncidents();
     }
 
     private void ouvrirFormulaire(Demandeur demandeur) {

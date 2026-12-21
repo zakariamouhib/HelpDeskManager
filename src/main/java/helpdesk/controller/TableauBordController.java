@@ -4,6 +4,7 @@ import helpdesk.exceptions.BusinessException;
 import helpdesk.model.Incident;
 import helpdesk.model.Statut;
 import helpdesk.services.IncidentService;
+import helpdesk.utils.SceneManager;
 import helpdesk.utils.ServiceFactory;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -12,7 +13,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ProgressBar;
-import javafx.stage.Stage;
 
 import java.util.Collections;
 import java.util.List;
@@ -43,9 +43,13 @@ public class TableauBordController {
     }
 
     @FXML
-    private void fermer() {
-        Stage fenetre = (Stage) labelTotal.getScene().getWindow();
-        fenetre.close();
+    private void retourAccueil() {
+        SceneManager.afficherAccueil();
+    }
+
+    @FXML
+    private void ouvrirIncidents() {
+        SceneManager.afficherIncidents();
     }
 
     private void remplir() {

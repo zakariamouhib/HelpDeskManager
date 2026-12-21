@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="helpdesk.controller.AccueilController"
+      alignment="CENTER" spacing="35" prefWidth="950" prefHeight="600">
+
+    <padding>
+        <Insets top="30" right="30" bottom="30" left="30"/>
+    </padding>
+
+    <VBox alignment="CENTER" spacing="8">
+        <Label text="HelpDesk Manager" styleClass="titre-accueil"/>
+        <Label text="Gestion des incidents informatiques"/>
+    </VBox>
+
+    <GridPane hgap="20" vgap="20" alignment="CENTER">
+        <Button text="Incidents&#10;Consulter, ajouter, modifier, affecter" styleClass="tuile"
+                onAction="#ouvrirIncidents" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Button text="Tableau de bord&#10;Statistiques et incidents récents" styleClass="tuile"
+                onAction="#ouvrirTableauBord" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Button text="Techniciens&#10;Gérer les techniciens" styleClass="tuile"
+                onAction="#ouvrirTechniciens" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <Button text="Demandeurs&#10;Gérer les demandeurs" styleClass="tuile"
+                onAction="#ouvrirDemandeurs" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+
+</VBox>

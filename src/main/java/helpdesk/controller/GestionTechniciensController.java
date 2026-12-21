@@ -3,6 +3,7 @@ package helpdesk.controller;
 import helpdesk.exceptions.BusinessException;
 import helpdesk.model.Technicien;
 import helpdesk.services.TechnicienService;
+import helpdesk.utils.SceneManager;
 import helpdesk.utils.ServiceFactory;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -97,9 +98,13 @@ public class GestionTechniciensController {
     }
 
     @FXML
-    private void fermer() {
-        Stage fenetre = (Stage) tableTechniciens.getScene().getWindow();
-        fenetre.close();
+    private void retourAccueil() {
+        SceneManager.afficherAccueil();
+    }
+
+    @FXML
+    private void ouvrirIncidents() {
+        SceneManager.afficherIncidents();
     }
 
     private void ouvrirFormulaire(Technicien technicien) {

@@ -1,27 +1,19 @@
 package helpdesk.app;
 
+import helpdesk.utils.SceneManager;
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
-
-import java.io.IOException;
 
 public class Main extends Application {
 
     @Override
-    public void start(Stage stage) throws IOException {
-        FXMLLoader loader = new FXMLLoader(Main.class.getResource("/view/MainView.fxml"));
-        Parent root = loader.load();
-
-        Scene scene = new Scene(root);
-        scene.getStylesheets().add(Main.class.getResource("/view/style.css").toExternalForm());
-
-        stage.setTitle("HelpDesk Manager");
+    public void start(Stage stage) {
         stage.setMinWidth(900);
-        stage.setMinHeight(450);
-        stage.setScene(scene);
+        stage.setMinHeight(500);
+
+        SceneManager.init(stage);
+        SceneManager.afficherAccueil();
+
         stage.show();
     }
 

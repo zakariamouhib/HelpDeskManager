@@ -3,6 +3,18 @@
     -fx-font-weight: bold;
 }
 
+.titre-accueil {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+}
+
+.tuile {
+    -fx-pref-width: 300px;
+    -fx-pref-height: 100px;
+    -fx-font-size: 15px;
+    -fx-text-alignment: center;
+}
+
 .sous-titre {
     -fx-font-size: 14px;
     -fx-font-weight: bold;
